@@ -1,0 +1,38 @@
+# Проверка заявки на новую ВМ: скачать архив, проверить формат, размер, SHA-256, написать результат в заявку
+name: Проверка заявки
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: issue-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: contains(github.event.issue.labels.*.name, 'vm-submission')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Проверить
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 tools/check_vm.py check
+      - name: Ответить в заявке
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          [ -f report.md ] || echo "❌ Проверка упала, смотрите журнал Actions." > report.md
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file report.md
+          if [ "$(cat status 2>/dev/null)" = ok ]; then
+            gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label check-ok --remove-label check-failed || true
+          else
+            gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label check-failed --remove-label check-ok || true
+          fi

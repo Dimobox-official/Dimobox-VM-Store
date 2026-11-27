@@ -1,0 +1,18 @@
+# Проверка формата catalog.json при Pull Request и при изменениях в main
+name: Проверка каталога
+on:
+  pull_request:
+    paths: [catalog.json]
+  push:
+    branches: [main]
+    paths: [catalog.json]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/catalog.py validate

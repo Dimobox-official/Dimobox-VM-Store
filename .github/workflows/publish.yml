@@ -1,0 +1,59 @@
+# Публикация одобренной ВМ: владелец ставит метку approved -> архив копируется в релиз vm-<id>,
+# пункт дописывается в catalog.json, заявка закрывается. Метки могут ставить только участники репозитория.
+name: Публикация ВМ
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.label.name == 'approved' && contains(github.event.issue.labels.*.name, 'vm-submission')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Скачать, проверить, нарезать
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 tools/check_vm.py publish && [ "$(cat status)" = ok ]
+      - name: Загрузить в релиз и обновить каталог
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          rm -f vm.zip
+          ID=$(python3 -c "import json;print(json.load(open('out/entry.json'))['id'])")
+          TAG="vm-$ID"
+          TITLE=$(python3 -c "import json;print(json.load(open('out/entry.json'))['title'])")
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "Заявка #$NUMBER"
+          for f in out/*; do
+            [ "$f" = out/entry.json ] || gh release upload "$TAG" "$f" --repo "$GITHUB_REPOSITORY" --clobber
+          done
+          python3 tools/catalog.py add out/entry.json "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json
+          git commit -m "Каталог: $ID (заявка #$NUMBER)"
+          git push
+          cat report.md > done.md
+          echo "" >> done.md
+          echo "Машина добавлена в каталог: релиз https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> done.md
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file done.md
+          gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY"
+      - name: Сообщить об ошибке
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          [ -f report.md ] || echo "❌ Публикация упала, смотрите журнал Actions." > report.md
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file report.md
