@@ -1,4 +1,21 @@
 {
  "name": "Dimobox",
- "items": []
+ "items": [
+  {
+   "id": "linux-mint-22-live",
+   "title": "Linux Mint 22.3 Cinnamon (Live)",
+   "os": "linux",
+   "author": "Dimobox",
+   "license": "GPL-2.0 (Linux Mint)",
+   "description": "Linux Mint live from the official ISO, no installation. Needs 3 GB of RAM.",
+   "description_ru": "Linux Mint с официального ISO, запуск без установки. Нужно 3 ГБ памяти.",
+   "size": 3091661476,
+   "unpacked": 3091661024,
+   "sha256": "a7ea98b9cad9f96038d08a3f16d41e2bccb32e8e9e5159e26ce61bd2894077e8",
+   "parts": [
+    "https://github.com/Dimobox-official/Dimobox-VM-Store/releases/download/vm-linux-mint-22-live/linux-mint-22-live.zip.001",
+    "https://github.com/Dimobox-official/Dimobox-VM-Store/releases/download/vm-linux-mint-22-live/linux-mint-22-live.zip.002"
+   ]
+  }
+ ]
 }
