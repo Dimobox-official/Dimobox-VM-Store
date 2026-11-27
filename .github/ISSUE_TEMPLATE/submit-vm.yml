@@ -1,0 +1,82 @@
+name: Предложить свою ВМ / Submit a VM
+description: Добавить готовую машину со свободной ОС в каталог Dimobox / Add a ready VM with a free OS
+title: "ВМ: "
+labels: [vm-submission]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Только свободные ОС** (Linux, FreeDOS, ReactOS, KolibriOS, Haiku, BSD…). Windows, MS-DOS, macOS и другие
+        платные системы **не принимаются**. / Only free operating systems; Windows and other paid systems are not accepted.
+
+        Как подготовить / How to prepare:
+        1. Полностью выключите машину (не «быстрый старт»), удалите личные файлы и пароли.
+        2. Запакуйте **папку машины** (внутри `vm.cfg` и образы дисков) в `.zip`. Пути к дискам в `vm.cfg` —
+           только имена файлов из этой папки (`hdd=disk.img`, `cdrom=live.iso`).
+        3. Загрузите zip туда, где есть **прямая ссылка** на файл (например, релиз в своём репозитории GitHub).
+           Больше 2 ГБ — разрежьте на куски (`7z -v1900m` или `split -b 1900M`) и дайте ссылки по порядку.
+        4. Заполните форму. Робот скачает архив, проверит и напишет результат ниже. После одобрения
+           машина появится в приложении: «Магазин ОС».
+  - type: input
+    attributes:
+      label: Название / Title
+      placeholder: Linux Mint 22.3 Cinnamon (Live)
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: ID
+      description: латиница в нижнем регистре, цифры и «-», 3–40 знаков / lowercase latin, digits, dashes
+      placeholder: linux-mint-22-live
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Система / OS
+      options:
+        - Linux
+        - FreeDOS
+        - ReactOS
+        - KolibriOS
+        - Haiku
+        - BSD
+        - Другая свободная ОС / Other free OS
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Лицензия / License
+      description: лицензия системы и программ внутри / license of the OS and included software
+      placeholder: GPL-2.0 (Linux Mint, свободное распространение)
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Автор / Author
+      placeholder: ваш ник / your nickname
+  - type: textarea
+    attributes:
+      label: Описание / Description (RU)
+      placeholder: Что внутри, сколько памяти нужно, логин/пароль, если есть
+  - type: textarea
+    attributes:
+      label: Описание / Description (EN)
+  - type: textarea
+    attributes:
+      label: Ссылки на архив / Download links
+      description: прямые ссылки https:// на zip или куски по порядку, по одной в строке (до 8, всего до 6 ГБ)
+      placeholder: https://github.com/you/my-vm/releases/download/v1/myvm.zip
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: SHA-256 (необязательно / optional)
+      description: контрольная сумма всего zip (склеенных кусков)
+  - type: checkboxes
+    attributes:
+      label: Подтверждение / Confirmation
+      options:
+        - label: Это свободная ОС, я имею право её распространять / This is a free OS and I may redistribute it
+          required: true
+        - label: В машине нет личных данных, паролей и вредоносных программ / No personal data, passwords or malware
+          required: true
